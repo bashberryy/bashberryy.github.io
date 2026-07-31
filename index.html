@@ -1,1 +1,41 @@
+<!DOCTYPE html>
+<html>
+  <head><meta charset="utf-8">
+    <title>bashberryy.github.io</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cascadia+Mono&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#0a0a0a;color:#ddd;font:16px "Cascadia Mono","JetBrains Mono",Consolas,monospace}
+#t{padding:18px;white-space:pre-wrap}.l{min-height:1.3em}.u{color:#7db7ff}.h{color:#8cff8c}.c{display:inline-block;width:8px;height:18px;background:#ddd;animation:b 1s steps(1) infinite}.f{position:fixed;bottom:8px;right:12px;color:#555}
+@keyframes b{50%{opacity:0}}
+</style>
+</head><body><div id=t></div>
+  <div class=f>bashberryy.github.io • GNU GPL v3</div>
 
+  <script>
+const t=document.getElementById('t');let user=localStorage.bbuser||"",buf="",login=true;
+const w=s=>{let d=document.createElement("div");d.className="l";d.textContent=s;t.appendChild(d);scrollTo(0,1e9)}
+(async()=>{for(const s of["BASHBERRYY EFI v1.0","","Loading bootloader...","Loading Linux kernel...","[ OK ] CPU","[ OK ] Memory","[ OK ] Storage","[ OK ] Filesystems","[ OK ] Networking","[ OK ] Userspace","","System ready."]){w(s);await new Promise(r=>setTimeout(r,120));}w("");w("Choose username:");p(false)})();
+function p(shell){let d=document.createElement("div");d.className="l";d.innerHTML=shell?`<span class=u>${user}</span>@<span class=h>bashberryy</span>:~$ <span id=i></span><span class=c></span>`:`<span id=i></span><span class=c></span>`;t.appendChild(d);}
+const cmd={
+help(){w("help about profile neofetch whoami pwd ls uname clear");},
+about(){w("Name: bashberryy\n\nStuff:\n • Intermediate Bash Scripter\n • ChromeOS Security Research\n\nProjects:\n • Open Source\n • Licensed under GNU GPL v3");},
+profile(){cmd.about();},
+whoami(){w(user);},
+pwd(){w("/home/"+user);},
+ls(){w("Desktop Documents Downloads Projects scripts");},
+uname(){w("Linux bashberryy 6.16.0 x86_64");},
+neofetch(){w("Bashberryy GNU/Linux\n-------------------------\nUser: "+user+"\nShell: bash\nHost: bashberryy.github.io\n\nStuff:\n Intermediate Bash Scripter\n ChromeOS Security Research\n\nProjects:\n Open Source\n GNU GPL v3");},
+clear(){t.innerHTML="";p(true);}
+};
+ addEventListener("keydown",e=>{let i=document.getElementById("i");if(!i)return;
+if(e.key.length==1&&!e.ctrlKey){buf+=e.key;i.textContent=buf}
+else if(e.key=="Backspace"){e.preventDefault();buf=buf.slice(0,-1);i.textContent=buf}
+else if(e.key=="Enter"){document.querySelector(".c")?.remove();w("");
+if(login){user=buf||"guest";localStorage.bbuser=user;login=false;w("Last login: "+new Date().toString());w("");w("██████╗  █████╗ ███████╗██╗  ██╗");w("██████╔╝███████║███████╗███████║");w("");p(true)}
+else{(cmd[buf.trim()]||(()=>w("bash: command not found")))();if(buf.trim()!="clear")p(true)}
+buf="";}});
+
+</script>
+
+</body>
+</html>
