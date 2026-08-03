@@ -1,41 +1,753 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <link rel="shortcut icon" href="/favicon.ico">
-    <meta charset="utf-8">
-    <title>bashberryy.github.io</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cascadia+Mono&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<style>
-html,body{margin:0;background:#0a0a0a;color:#ddd;font:16px "Cascadia Mono","JetBrains Mono",Consolas,monospace}
-#t{padding:18px;white-space:pre-wrap}.l{min-height:1.3em}.u{color:#7db7ff}.h{color:#8cff8c}.c{display:inline-block;width:8px;height:18px;background:#ddd;animation:b 1s steps(1) infinite}.f{position:fixed;bottom:8px;right:12px;color:#555}
-@keyframes b{50%{opacity:0}}
-</style>
-</head><body><div id=t></div>
-  <div class=f>bashberryy.github.io • GNU GPL v3</div>
+<html lang="en">
+<head>
 
-  <script>
-const t=document.getElementById('t');let user=localStorage.bbuser||"",buf="",login=true;
-const w=s=>{let d=document.createElement("div");d.className="l";d.textContent=s;t.appendChild(d);scrollTo(0,1e9)}
-(async()=>{for(const s of["BASHBERRYY EFI v1.0","","Loading bootloader...","Loading Linux kernel...","[ OK ] CPU","[ OK ] Memory","[ OK ] Storage","[ OK ] Filesystems","[ OK ] Networking","[ OK ] Userspace","","System ready."]){w(s);await new Promise(r=>setTimeout(r,120));}w("");w("Choose username:");p(false)})();
-function p(shell){let d=document.createElement("div");d.className="l";d.innerHTML=shell?`<span class=u>${user}</span>@<span class=h>bashberryy</span>:~$ <span id=i></span><span class=c></span>`:`<span id=i></span><span class=c></span>`;t.appendChild(d);}
-const cmd={
-help(){w("help about profile neofetch whoami pwd ls uname clear");},
-about(){w("Name: bashberryy\n\nStuff:\n • Intermediate Bash Scripter\n • ChromeOS Security Research\n\nProjects:\n • Open Source\n • Licensed under GNU GPL v3");},
-profile(){cmd.about();},
-whoami(){w(user);},
-pwd(){w("/home/"+user);},
-ls(){w("Desktop Documents Downloads Projects scripts");},
-uname(){w("Linux bashberryy 6.16.0 x86_64");},
-neofetch(){w("Bashberryy GNU/Linux\n-------------------------\nUser: "+user+"\nShell: bash\nHost: bashberryy.github.io\n\nStuff:\n Intermediate Bash Scripter\n ChromeOS Security Research\n\nProjects:\n Open Source\n GNU GPL v3");},
-clear(){t.innerHTML="";p(true);}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>berryyOS</title>
+
+<link rel="icon" href="favicon.ico">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+
+--bg:#111;
+--panel:#181818;
+--fg:#d8d8d8;
+--green:#73d216;
+--cyan:#34e2e2;
+--blue:#729fcf;
+--red:#cc0000;
+--yellow:#edd400;
+--border:#303030;
+
+}
+
+*{
+
+margin:0;
+padding:0;
+box-sizing:border-box;
+
+}
+
+html,
+body{
+
+height:100%;
+overflow:hidden;
+background:var(--bg);
+color:var(--fg);
+
+font-family:
+"Courier Prime",
+"Courier New",
+"Nimbus Mono PS",
+monospace;
+
+font-size:15px;
+
+}
+
+#boot{
+
+position:fixed;
+inset:0;
+background:black;
+padding:20px;
+white-space:pre-wrap;
+overflow:hidden;
+z-index:9999;
+
+}
+
+#desktop{
+
+display:none;
+height:100%;
+
+}
+
+#sidebar{
+
+width:330px;
+background:#191919;
+border-right:1px solid var(--border);
+padding:18px;
+
+display:flex;
+flex-direction:column;
+
+}
+
+#term{
+
+flex:1;
+
+display:flex;
+flex-direction:column;
+
+}
+
+#out{
+
+flex:1;
+
+overflow-y:auto;
+
+padding:18px;
+
+}
+
+#prompt{
+
+display:flex;
+
+padding:16px;
+
+border-top:1px solid var(--border);
+
+}
+
+#cmd{
+
+flex:1;
+
+background:none;
+
+border:none;
+
+outline:none;
+
+color:inherit;
+
+font:inherit;
+
+}
+
+.line{
+
+margin-bottom:4px;
+
+white-space:pre-wrap;
+
+word-break:break-word;
+
+}
+
+.user{
+
+color:var(--green);
+
+}
+
+.host{
+
+color:var(--cyan);
+
+}
+
+.path{
+
+color:var(--blue);
+
+}
+
+pre{
+
+font:inherit;
+
+line-height:1.1;
+
+}
+
+::-webkit-scrollbar{
+
+width:8px;
+
+}
+
+::-webkit-scrollbar-thumb{
+
+background:#333;
+
+}
+
+hr{
+
+border:none;
+
+border-top:1px solid var(--border);
+
+margin:18px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="boot"></div>
+
+<div id="desktop">
+
+<div id="sidebar">
+
+<pre>
+
+██████╗
+██╔══██╗
+██████╔╝
+██╔══██╗
+██████╔╝
+╚═════╝
+
+</pre>
+
+<h2>bOS</h2>
+
+<hr>
+
+<pre id="fetch">
+
+OS:        berryyOS
+Kernel:    6.16.0
+Shell:     bash
+Terminal:  tty0
+Host:      github.io
+User:      guest
+Browser:
+Packages:  24
+Theme:     Dark
+Uptime:    0s
+
+</pre>
+
+</div>
+
+<div id="term">
+
+<div id="out"></div>
+
+<div id="prompt">
+
+<span class="user" id="u">guest</span>
+
+<span>@</span>
+
+<span class="host">berryyOS</span>
+
+<span>:</span>
+
+<span class="path" id="cwd">~</span>
+
+<span>$&nbsp;</span>
+
+<input id="cmd" autofocus autocomplete="off">
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const boot=document.getElementById("boot");
+const desk=document.getElementById("desktop");
+
+const out=document.getElementById("out");
+
+const cmd=document.getElementById("cmd");
+
+const fetch=document.getElementById("fetch");
+
+const u=document.getElementById("u");
+
+const cwdText=document.getElementById("cwd");
+
+const AUDIO={
+
+keys:[
+new Audio("keyboard1.mp3"),
+new Audio("keyboard2.mp3")
+],
+
+click:new Audio("click.mp3"),
+
+playKey(){
+
+let a=this.keys[Math.random()<.5?0:1];
+
+a.pause();
+
+a.currentTime=0;
+
+a.volume=.12;
+
+a.playbackRate=.97+Math.random()*.05;
+
+a.play();
+
+},
+
+playClick(){
+
+this.click.pause();
+
+this.click.currentTime=0;
+
+this.click.volume=.15;
+
+this.click.play();
+
+}
+
 };
- addEventListener("keydown",e=>{let i=document.getElementById("i");if(!i)return;
-if(e.key.length==1&&!e.ctrlKey){buf+=e.key;i.textContent=buf}
-else if(e.key=="Backspace"){e.preventDefault();buf=buf.slice(0,-1);i.textContent=buf}
-else if(e.key=="Enter"){document.querySelector(".c")?.remove();w("");
-if(login){user=buf||"guest";localStorage.bbuser=user;login=false;w("Last login: "+new Date().toString());w("");w("██████╗  █████╗ ███████╗██╗  ██╗");w("██████╔╝███████║███████╗███████║");w("");p(true)}
-else{(cmd[buf.trim()]||(()=>w("bash: command not found")))();if(buf.trim()!="clear")p(true)}
-buf="";}});
+
+let USER="guest";
+
+let HOME="/home/guest";
+
+let cwd="/home/guest";
+
+let ROOT=false;
+
+let booted=false;
+
+let sudoMode=false;
+
+let waitingPassword=false;
+
+let sudoCommand="";
+
+let history=[];
+
+let historyPos=0;
+
+let aliases={};
+
+let installed=["bash","coreutils","nano"];
+
+let start=Date.now();
+
+const fs={
+
+"/":{
+
+bin:{
+bash:"",
+ls:"",
+cat:"",
+pwd:"",
+echo:"",
+mkdir:"",
+touch:"",
+rm:"",
+cp:"",
+mv:""
+},
+
+boot:{},
+
+dev:{},
+
+etc:{
+
+hostname:"berryyOS",
+
+issue:"berryyOS GNU/Linux"
+
+},
+
+home:{
+
+guest:{
+
+Desktop:{},
+
+Documents:{},
+
+Downloads:{},
+
+Projects:{
+
+OrbitOS:{},
+
+AgePass:{},
+
+"chromeos-history":{}
+
+},
+
+README:
+`Welcome to berryyOS
+
+This is a tiny Linux-like environment running entirely inside your browser.
+
+Type help.
+
+`
+
+}
+
+},
+
+opt:{},
+
+proc:{},
+
+run:{},
+
+sys:{},
+
+tmp:{},
+
+usr:{},
+
+var:{}
+
+}
+
+};
+
+const bootlog=[
+
+"berryyOS EFI v1.0",
+"",
+"[ OK ] CPU",
+"[ OK ] Memory",
+"[ OK ] Storage",
+"[ OK ] ACPI",
+"[ OK ] Kernel",
+"[ OK ] Initramfs",
+"[ OK ] Root filesystem",
+"[ OK ] NetworkManager",
+"[ OK ] systemd",
+"[ OK ] Userspace",
+"",
+"Starting login..."
+
+];
+
+let b=0;
+
+function bootNext(){
+
+if(b>=bootlog.length){
+
+setTimeout(()=>{
+
+boot.style.display="none";
+
+desk.style.display="flex";
+
+booted=true;
+
+motd();
+
+cmd.focus();
+
+},700);
+
+return;
+
+}
+
+boot.textContent+=bootlog[b]+"\n";
+
+b++;
+
+setTimeout(bootNext,90);
+
+}
+
+bootNext();
+
+function print(x=""){
+
+let d=document.createElement("div");
+
+d.className="line";
+
+d.innerHTML=x.replace(/\n/g,"<br>");
+
+out.appendChild(d);
+
+out.scrollTop=out.scrollHeight;
+
+}
+
+function prompt(){
+
+return `<span class=user>${ROOT?"root":USER}</span>@<span class=host>berryyOS</span>:<span class=path>${cwd.replace(HOME,"~")}</span>${ROOT?"#":"$"}`;
+
+}
+
+function motd(){
+
+print("berryyOS GNU/Linux");
+print("");
+print("Last login: "+new Date());
+print("");
+print("Type help");
+print("");
+
+}
+
+document.addEventListener("keydown",e=>{
+
+if(!booted)return;
+
+if(e.target!==cmd)return;
+
+if(e.key.length===1)AUDIO.playKey();
+
+if(e.key=="Enter")AUDIO.playClick();
+
+});
+
+cmd.addEventListener("keydown",e=>{
+
+if(e.key==="ArrowUp"){
+
+e.preventDefault();
+
+if(historyPos>0)historyPos--;
+
+cmd.value=history[historyPos]||"";
+
+}
+
+if(e.key==="ArrowDown"){
+
+e.preventDefault();
+
+if(historyPos<history.length)historyPos++;
+
+cmd.value=history[historyPos]||"";
+
+}
+
+if(e.key==="Enter"){
+
+run(cmd.value);
+
+cmd.value="";
+
+}
+
+});
+
+function run(raw){
+
+print(prompt()+" "+raw);
+
+if(waitingPassword){
+
+waitingPassword=false;
+
+run(sudoCommand,true);
+
+return;
+
+}
+
+raw=raw.trim();
+
+if(!raw)return;
+
+history.push(raw);
+
+historyPos=history.length;
+
+let args=raw.split(/\s+/);
+
+let command=args.shift();
+
+if(command==="sudo"){
+
+if(!args.length){
+
+print("usage: sudo COMMAND");
+
+return;
+
+}
+
+waitingPassword=true;
+
+sudoCommand=args.join(" ");
+
+print("[sudo] password for "+USER+":");
+
+return;
+
+}
+
+switch(command){
+
+case "help":
+
+print(`
+
+help
+about
+pwd
+cd
+ls
+cat
+tree
+find
+mkdir
+touch
+echo
+history
+fastfetch
+neofetch
+top
+ps
+free
+df
+uptime
+date
+cal
+sudo
+clear
+
+`);
+
+break;
+
+case "about":
+
+print("Hi, I'm bashberryy.");
+print("");
+print("Intermediate Bash scripter");
+print("ChromeOS researcher");
+
+break;
+
+case "pwd":
+
+print(cwd);
+
+break;
+
+case "whoami":
+
+print(ROOT?"root":USER);
+
+break;
+
+case "hostname":
+
+print("berryyOS");
+
+break;
+
+case "clear":
+
+out.innerHTML="";
+
+break;
+
+case "history":
+
+history.forEach((x,i)=>print((i+1)+" "+x));
+
+break;
+
+case "echo":
+
+print(args.join(" ")
+.replaceAll("$USER",USER)
+.replaceAll("$HOME",HOME)
+.replaceAll("$PWD",cwd)
+.replaceAll("$HOSTNAME","berryyOS"));
+
+break;
+
+case "date":
+
+print(new Date().toString());
+
+break;
+
+case "uptime":
+
+let s=Math.floor((Date.now()-start)/1000);
+
+print(s+" seconds");
+
+break;
+
+case "fastfetch":
+
+case "neofetch":
+
+print(`<pre>
+
+██████╗
+██╔══██╗
+██████╔╝
+██╔══██╗
+██████╔╝
+╚═════╝
+
+berryyOS
+
+OS: berryyOS
+Kernel: 6.16.0
+Shell: bash
+User: ${ROOT?"root":USER}
+Host: github.io
+
+</pre>`);
+
+break;
+
+case "sudo":
+
+break;
+
+default:
+
+print("bash: "+command+": command not found");
+
+}
+
+}
+
+setInterval(()=>{
+
+let s=Math.floor((Date.now()-start)/1000);
+
+fetch.textContent=
+
+`OS:        berryyOS
+Kernel:    6.16.0
+Shell:     bash
+Terminal:  tty0
+Host:      github.io
+User:      ${ROOT?"root":USER}
+Browser:   ${navigator.userAgent.includes("Firefox")?"Firefox":"Chrome"}
+Packages:  ${installed.length}
+Theme:     Dark
+Uptime:    ${s}s`;
+
+u.textContent=ROOT?"root":USER;
+
+cwdText.textContent=cwd.replace(HOME,"~");
+
+},500);
 
 </script>
 
