@@ -93,6 +93,17 @@ hr{border:0;border-top:1px solid #808080;margin:8px 0}
 
 @media(max-width:900px){#info-window{display:none}#terminal-window{left:2%;top:2%;width:96%;height:88%}}
 @media(max-width:600px){body{font-size:12px}#terminal-window{min-height:300px}.task-button{min-width:90px}#clock{min-width:58px}}
+
+#login-screen{position:fixed;inset:0;z-index:2147483645;background:#008080;display:none;align-items:center;justify-content:center;font-family:"Courier Prime","Courier New",monospace}
+#login-screen.show{display:flex}
+.login-box{width:min(440px,calc(100vw - 32px));background:#c0c0c0;color:#000;border:2px solid #fff;border-right-color:#404040;border-bottom-color:#404040;box-shadow:6px 6px #000;padding:3px}
+.login-title{background:#000080;color:#fff;font-weight:bold;padding:5px 7px;margin-bottom:18px}
+.login-logo{text-align:center;font-weight:bold;font-size:44px;letter-spacing:4px;margin-bottom:12px}
+.login-text{margin-bottom:18px}
+.login-box label{display:block;margin-bottom:5px}
+#username-input{width:100%;height:28px;background:#fff;color:#000;border:2px solid #404040;border-right-color:#fff;border-bottom-color:#fff;font:16px "Courier Prime","Courier New",monospace;padding:3px 5px;outline:none}
+.login-hint{font-size:12px;margin:8px 0 12px;color:#333}
+#username-ok{min-width:78px;display:block;margin-left:auto}
 </style>
 </head>
 <body>
@@ -202,6 +213,18 @@ hr{border:0;border-top:1px solid #808080;margin:8px 0}
   </div>
 </div>
 
+<div id="login-screen" aria-modal="true" role="dialog">
+  <div class="login-box">
+    <div class="login-title">berryyOS login</div>
+    <div class="login-logo">bOS</div>
+    <div class="login-text">Choose a username for this session.</div>
+    <label for="username-input">Username:</label>
+    <input id="username-input" maxlength="24" autocomplete="off" spellcheck="false" value="">
+    <div class="login-hint">Press Enter or click OK</div>
+    <button class="retro-button" id="username-ok">OK</button>
+  </div>
+</div>
+
 <script>
 "use strict";
 
@@ -210,17 +233,24 @@ const AudioEngine=(()=>{
   let keyboard=localStorage.getItem("bos.keyboard")!=="off";
   let mouse=localStorage.getItem("bos.mouse")!=="off";
   let volume=Number(localStorage.getItem("bos.volume")||18)/100;
-  const pools={keyboard1:[],keyboard2:[],click:[]};
+  const pools={keyboard:[],mouse:[]};
 
   function play(src,key){
     if((key==="keyboard"&&!keyboard)||(key==="mouse"&&!mouse)||volume<=0)return;
-    const pool=pools[key];
+    const pool=pools[key] || (pools[key]=[]);
     let a=pool.find(x=>x.paused||x.ended);
-    if(!a){a=new Audio("./"+src);pool.push(a)}
-    a.pause();a.currentTime=0;
+    if(!a){
+      a=new Audio(src);
+      a.preload="auto";
+      a.addEventListener("error",()=>console.warn("berryyOS: could not load sound:",src),{once:true});
+      pool.push(a);
+    }
+    a.pause();
+    try{a.currentTime=0}catch(_){}
     a.volume=Math.max(0,Math.min(1,volume*(.82+Math.random()*.25)));
     a.playbackRate=key==="keyboard"?(.90+Math.random()*.20):(.96+Math.random()*.08);
-    a.play().catch(()=>{});
+    const promise=a.play();
+    if(promise&&promise.catch)promise.catch(err=>console.warn("berryyOS audio playback blocked:",err.name));
   }
   return {
     key(){play(Math.random()<.5?"keyboard1.mp3":"keyboard2.mp3","keyboard")},
@@ -657,10 +687,51 @@ const bootLines=["berryyOS EFI v1.0","","[ OK ] CPU","[ OK ] Memory","[ OK ] Vir
 function boot(){
   const b=document.createElement("div");
   b.style.cssText="position:fixed;inset:0;background:#000;color:#ddd;padding:20px;z-index:2147483646;font:14px Courier Prime,Courier New,monospace;white-space:pre-wrap";
-  document.body.appendChild(b);let i=0;
-  function n(){if(i<bootLines.length){b.textContent+=bootLines[i++]+"\\n";setTimeout(n,50)}else setTimeout(()=>{b.remove();print("berryyOS GNU/Linux");print("");print("Last login: "+new Date().toString());print("");print("Type 'help' for available commands.");print("");refresh();input.focus()},300)}
-  n()
+  document.body.appendChild(b);
+  let i=0;
+  function finish(){
+    b.remove();
+    const saved=localStorage.getItem("bos.user");
+    if(saved){
+      state.user=saved;
+      state.cwd="/home/"+state.user;
+      if(!fs["/"].home[state.user])fs["/"].home[state.user]={Desktop:{},Documents:{},Downloads:{},Projects:{},".bashrc":"# berryyOS bashrc\n"};
+      print("berryyOS GNU/Linux");print("");print("Last login: "+new Date().toString());print("");print("Type 'help' for available commands.");print("");refresh();input.focus();
+    }else{
+      showUsername();
+    }
+  }
+  function n(){
+    if(i<bootLines.length){b.textContent+=bootLines[i++] +"\n";setTimeout(n,50)}
+    else setTimeout(finish,300);
+  }
+  n();
 }
+
+function showUsername(){
+  const screen=document.getElementById("login-screen");
+  const field=document.getElementById("username-input");
+  const ok=document.getElementById("username-ok");
+  screen.classList.add("show");
+  field.value="";
+  setTimeout(()=>field.focus(),50);
+  function submit(){
+    const name=field.value.trim().replace(/[^a-zA-Z0-9_-]/g,"").slice(0,24);
+    if(!name){field.focus();return}
+    state.user=name;
+    state.cwd="/home/"+name;
+    localStorage.setItem("bos.user",name);
+    if(!fs["/"].home[name])fs["/"].home[name]={Desktop:{},Documents:{},Downloads:{},Projects:{"README.txt":"berryyOS projects\n"},".bashrc":"# berryyOS bashrc\n"};
+    screen.classList.remove("show");
+    refresh();
+    print("berryyOS GNU/Linux");print("");print("Welcome, "+name+".");print("");print("Type 'help' for available commands.");print("");
+    input.focus();
+    AudioEngine.click();
+  }
+  ok.onclick=submit;
+  field.onkeydown=e=>{if(e.key.length===1)AudioEngine.key();if(e.key==="Enter"){e.preventDefault();submit()}};
+}
+
 document.getElementById("terminal").addEventListener("mousedown",()=>setTimeout(()=>input.focus(),0));
 document.addEventListener("contextmenu",e=>e.preventDefault());
 document.documentElement.classList.toggle("crt",localStorage.getItem("bos.crt")==="on");
