@@ -17,14 +17,15 @@ button,input{font:inherit}
 button{cursor:none}
 ::selection{background:#000080;color:#fff}
 
-/* CSS-drawn retro mouse: no PNG pointer/click/hover assets are used. */
-#pointer{position:fixed;left:0;top:0;width:20px;height:26px;pointer-events:none;z-index:2147483647;transform:translate(-40px,-40px)}
-#pointer .shape{position:absolute;left:1px;top:1px;width:0;height:0;border-top:21px solid #fff;border-right:11px solid transparent;filter:drop-shadow(1px 1px 0 #000)}
-#pointer .inner{position:absolute;left:3px;top:3px;width:0;height:0;border-top:16px solid #000;border-right:8px solid transparent}
-#pointer.clicked .shape{animation:mousePress .13s steps(2,end)}
-@keyframes mousePress{50%{transform:translate(2px,2px) scale(.78)}100%{transform:none}}
-#pointer.hot .shape{border-top-color:#ffff00;filter:drop-shadow(1px 1px 0 #000)}
-#pointer.hot .inner{border-top-color:#000}
+/* CSS/HTML retro mouse: classic arrow, NOT a triangle. */
+#pointer{position:fixed;left:0;top:0;width:32px;height:32px;pointer-events:none;z-index:2147483647;transform:translate(-40px,-40px)}
+#pointer .shape,#pointer .inner{position:absolute;left:0;top:0;width:29px;height:30px;clip-path:polygon(0 0,0 86%,22% 66%,36% 100%,47% 95%,34% 61%,68% 61%);transform-origin:4px 4px}
+#pointer .shape{background:#000}
+#pointer .inner{left:1px;top:1px;width:27px;height:28px;background:#fff;clip-path:polygon(0 0,0 79%,24% 59%,38% 93%,43% 89%,30% 55%,62% 55%)}
+#pointer.clicked .shape{transform:translate(1px,1px)}
+#pointer.clicked .inner{transform:translate(1px,1px)}
+#pointer.hot .shape{background:#000}
+#pointer.hot .inner{background:#ffff00}
 
 #desktop{position:fixed;inset:0;background:var(--desktop);display:flex;flex-direction:column}
 #workspace{position:relative;flex:1;overflow:hidden}
@@ -215,7 +216,7 @@ const AudioEngine=(()=>{
     if((key==="keyboard"&&!keyboard)||(key==="mouse"&&!mouse)||volume<=0)return;
     const pool=pools[key];
     let a=pool.find(x=>x.paused||x.ended);
-    if(!a){a=new Audio(src);pool.push(a)}
+    if(!a){a=new Audio("./"+src);pool.push(a)}
     a.pause();a.currentTime=0;
     a.volume=Math.max(0,Math.min(1,volume*(.82+Math.random()*.25)));
     a.playbackRate=key==="keyboard"?(.90+Math.random()*.20):(.96+Math.random()*.08);
@@ -232,6 +233,11 @@ const AudioEngine=(()=>{
     get volume(){return volume}
   };
 })();
+
+/* The site expects these files beside index.html:
+   ./click.mp3, ./keyboard1.mp3, ./keyboard2.mp3
+   Browser autoplay rules mean audio begins after the first user gesture. */
+const SOUND_FILES=["./click.mp3","./keyboard1.mp3","./keyboard2.mp3"];
 
 /* ---------- CSS/JS pointer ---------- */
 const pointer=document.getElementById("pointer");
